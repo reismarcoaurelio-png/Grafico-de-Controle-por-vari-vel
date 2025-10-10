@@ -217,31 +217,50 @@ function verificarPassoXBar() {
   let feedback = "";
   if (Math.abs(xBarUCL - xBarUCLCorrect) > tol) feedback += "❌ LSC_X̄ incorreto<br>";
   if (Math.abs(xBarLCL - xBarLCLCorrect) > tol) feedback += "❌ LIC_X̄ incorreto<br>";
-  if (Math.abs(xBarUCL - xBarUCLCorrect) <= tol && Math.abs(xBarLCL - xBarLCLCorrect) <= tol) feedback = "✔️ Passo 2 correto";
+  
+  if (Math.abs(xBarUCL - xBarUCLCorrect) <= tol && Math.abs(xBarLCL - xBarLCLCorrect) <= tol) {
+    feedback = "✔️ Passo 2 correto";
+    gerarGraficoXBar(); // <--- gera o gráfico
+}
 
   passosCorretos[1] = feedback.includes("✔️");
   document.getElementById('feedbackXBar').innerHTML = feedback;
-}
-// Criar gráfico
-  const ctx = document.getElementById('xBarChart').getContext('2d');
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: medias.map((_, i) => `Amostra ${i+1}`),
-        datasets: [
-            { label: 'Médias X̄', data: medias, borderColor: 'blue', fill: false, tension: 0.1 },
-            { label: 'Média Central', data: Array(medias.length).fill(xBarBarra), borderColor: 'green', borderDash: [5,5], fill: false },
-            { label: 'Limite Superior de Controle', data: Array(medias.length).fill(lsc), borderColor: 'red', borderDash: [5,5], fill: false },
-            { label: 'Limite Inferior de Controle', data: Array(medias.length).fill(lic), borderColor: 'red', borderDash: [5,5], fill: false }
-        ]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'top' }, title: { display: true, text: 'Gráfico de Controle X̄' } },
-        scales: { y: { beginAtZero: false } }
+function gerarGraficoXBar() {
+    const n = parseInt(document.getElementById('sampleSize').value);
+    const k = parseInt(document.getElementById('numSamples').value);
+
+    let medias = [];
+    for(let i=1;i<=k;i++){
+        medias.push(parseFloat(document.getElementById(`media_${i}`).value));
     }
-  });
+
+    const xBarBarra = medias.reduce((a,b)=>a+b,0)/medias.length;
+    const rBar = parseFloat(document.getElementById('rBarInput').value);
+    const d2 = d2_table[n];
+    const lsc = xBarBarra + 3*rBar/(d2*Math.sqrt(n));
+    const lic = xBarBarra - 3*rBar/(d2*Math.sqrt(n));
+
+    const ctx = document.getElementById('xBarChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: medias.map((_, i) => `Amostra ${i+1}`),
+            datasets: [
+                { label: 'Médias X̄', data: medias, borderColor: 'blue', fill: false, tension: 0.1 },
+                { label: 'Média Central', data: Array(medias.length).fill(xBarBarra), borderColor: 'green', borderDash: [5,5], fill: false },
+                { label: 'Limite Superior de Controle', data: Array(medias.length).fill(lsc), borderColor: 'red', borderDash: [5,5], fill: false },
+                { label: 'Limite Inferior de Controle', data: Array(medias.length).fill(lic), borderColor: 'red', borderDash: [5,5], fill: false }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top' }, title: { display: true, text: 'Gráfico de Controle X̄' } },
+            scales: { y: { beginAtZero: false } }
+        }
+    });
 }
+
+
 // Passos 3 a 7
 function verificarPasso(p) {
   let ok = false;

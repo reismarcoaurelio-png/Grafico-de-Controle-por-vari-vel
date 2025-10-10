@@ -12,10 +12,9 @@
   button { padding: 6px 12px; margin: 5px; border: none; border-radius: 6px; background-color: #007bff; color: white; cursor: pointer; }
   button:disabled { background-color: #ccc; cursor: not-allowed; }
   #feedbackContainer { font-weight: bold; margin-top: 10px; }
-  table { border-collapse: collapse; width: 100%; }
+  table { border-collapse: collapse; margin-top: 10px; width: 100%; }
   th, td { border: 1px solid #999; padding: 5px; text-align: center; }
 </style>
-<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -39,17 +38,17 @@
   <label>Nome do estudante: <input type="text" id="studentName" placeholder="Digite seu nome"></label>
 </div>
 
-<!-- Passo 1: Gráfico de R -->
+<!-- Passo 1 – Gráfico R -->
 <div class="step">
   <h3>Passo 1 – Gráfico de R</h3>
   <label>R̄ (Média das amplitudes): <input type="number" id="rBarInput" step="0.001"></label><br>
-  <label>LSC_R (Limite Superior de Controle): <input type="number" id="rUCL" step="0.001"></label><br>
-  <label>LIC_R (Limite Inferior de Controle): <input type="number" id="rLCL" step="0.001"></label><br>
+  <label>LSC_R: <input type="number" id="rUCL" step="0.001"></label><br>
+  <label>LIC_R: <input type="number" id="rLCL" step="0.001"></label><br>
   <button onclick="verificarPassoR()">Verificar</button>
   <div id="feedbackR"></div>
 </div>
 
-<!-- Passo 2: Gráfico de X̄ -->
+<!-- Passo 2 – Gráfico X̄ -->
 <div class="step">
   <h3>Passo 2 – Gráfico X̄</h3>
   <label>X̄ (Média das médias): <input type="number" id="xBarInput" step="0.001"></label><br>
@@ -60,38 +59,26 @@
   <div id="feedbackXBar"></div>
 </div>
 
-<!-- Passos 3 a 7: Poder e ATS/ET -->
+<!-- Passos 3 a 7 -->
 <div class="step">
-  <h3>Passo 3 – Poder do Gráfico R</h3>
-  <label>Poder R: <input type="number" id="powerR" step="0.001"></label><br>
+  <h3>Passos 3 a 7 – Poder, ATS e ET</h3>
+  <label>Poder R: <input type="number" id="powerR" step="0.001"></label>
   <button onclick="verificarPasso(3)">Verificar</button>
-  <div id="feedback3"></div>
-</div>
+  <div id="feedback3"></div><br>
 
-<div class="step">
-  <h3>Passo 4 – Poder do Gráfico X̄</h3>
-  <label>Poder X̄: <input type="number" id="powerXBar" step="0.001"></label><br>
+  <label>Poder X̄: <input type="number" id="powerXBar" step="0.001"></label>
   <button onclick="verificarPasso(4)">Verificar</button>
-  <div id="feedback4"></div>
-</div>
+  <div id="feedback4"></div><br>
 
-<div class="step">
-  <h3>Passo 5 – Poder do Gráfico do Conjunto</h3>
-  <label>Poder Conjunto: <input type="number" id="powerOverall" step="0.001"></label><br>
+  <label>Poder Conjunto: <input type="number" id="powerOverall" step="0.001"></label>
   <button onclick="verificarPasso(5)">Verificar</button>
-  <div id="feedback5"></div>
-</div>
+  <div id="feedback5"></div><br>
 
-<div class="step">
-  <h3>Passo 6 – Número médio de amostras até o sinal (ATS)</h3>
-  <label>ATS: <input type="number" id="atsValue" step="0.001"></label><br>
+  <label>ATS: <input type="number" id="atsValue" step="0.001"></label>
   <button onclick="verificarPasso(6)">Verificar</button>
-  <div id="feedback6"></div>
-</div>
+  <div id="feedback6"></div><br>
 
-<div class="step">
-  <h3>Passo 7 – Tempo esperado até o sinal (ET)</h3>
-  <label>ET: <input type="number" id="etValue" step="0.001"></label><br>
+  <label>ET: <input type="number" id="etValue" step="0.001"></label>
   <button onclick="verificarPasso(7)">Verificar</button>
   <div id="feedback7"></div>
 </div>
@@ -105,26 +92,19 @@
 </div>
 
 <script>
+// Variáveis de controle
 let passosCorretos = Array(7).fill(false);
 
-// Tabelas de constantes para n = 2 a 15
+// Constantes
 const d2_table = {2:1.128,3:1.693,4:2.059,5:2.326,6:2.534,7:2.704,8:2.847,9:2.970,10:3.078,11:3.173,12:3.258,13:3.336,14:3.407,15:3.472};
 const d3_table = {2:0.852,3:0.888,4:0.880,5:0.864,6:0.848,7:0.833,8:0.820,9:0.808,10:0.797,11:0.788,12:0.779,13:0.771,14:0.763,15:0.756};
+const valoresCorretos = { powerR: 0.85, powerXBar: 0.92, powerOverall: 0.90, atsValue: 4.7, etValue: 12.3 };
 
-// Valores corretos para os passos 3 a 7 (exemplo)
-const valoresCorretos = {
-  powerR: 0.85,
-  powerXBar: 0.92,
-  powerOverall: 0.90,
-  atsValue: 4.7,
-  etValue: 12.3
-};
-
-// Funções da tabela de medições
+// Função para gerar tabela
 function gerarTabela() {
   const n = parseInt(document.getElementById('sampleSize').value);
   const k = parseInt(document.getElementById('numSamples').value);
-  if (n<2 || n>15 || k<1){ alert("Digite valores válidos!"); return; }
+  if (isNaN(n) || isNaN(k) || n<2 || n>15 || k<1){ alert("Digite valores válidos!"); return; }
 
   const table = document.getElementById('sampleTable');
   table.innerHTML = "";
@@ -132,7 +112,7 @@ function gerarTabela() {
   // Cabeçalho
   let thead = "<tr><th>Amostra</th>";
   for(let j=1;j<=n;j++) thead += `<th>X${j}</th>`;
-  thead += "<th>Média (X̄)</th><th>Amplitude (R)</th></tr>";
+  thead += "<th>Média</th><th>R</th></tr>";
   table.innerHTML += thead;
 
   // Linhas
@@ -147,6 +127,7 @@ function gerarTabela() {
   document.getElementById('tableContainer').style.display = "block";
 }
 
+// Verificar médias e amplitudes
 function verificarMediasER() {
   const n = parseInt(document.getElementById('sampleSize').value);
   const k = parseInt(document.getElementById('numSamples').value);
@@ -155,12 +136,12 @@ function verificarMediasER() {
 
   for(let i=1;i<=k;i++){
     let valores = [];
-    for(let j=1;j<=n;j++) valores.push(parseFloat(document.getElementById(`cell_${i}_${j}`).value));
+    for(let j=1;j<=n;j++) valores.push(parseFloat(document.getElementById(`cell_${i}_${j}`).value) || 0);
     const mediaCorreta = valores.reduce((a,b)=>a+b,0)/n;
     const amplitudeCorreta = Math.max(...valores)-Math.min(...valores);
 
-    const mediaAluno = parseFloat(document.getElementById(`media_${i}`).value);
-    const rAluno = parseFloat(document.getElementById(`r_${i}`).value);
+    const mediaAluno = parseFloat(document.getElementById(`media_${i}`).value) || 0;
+    const rAluno = parseFloat(document.getElementById(`r_${i}`).value) || 0;
 
     if(Math.abs(mediaAluno - mediaCorreta) > 0.001 || Math.abs(rAluno - amplitudeCorreta) > 0.001){
       feedback += `❌ Amostra ${i}: Média ou R incorreto(a)<br>`;
@@ -170,17 +151,17 @@ function verificarMediasER() {
 
   if(todosCorretos) feedback = "🎉 Todas as médias e amplitudes estão corretas!";
   document.getElementById('feedback').innerHTML = feedback;
+
+  // Atualizar gráfico X̄
+  atualizarGraficoXBar(n, k);
 }
 
 // Passo 1 – Gráfico R
 function verificarPassoR() {
   const n = parseInt(document.getElementById('sampleSize').value);
   if (!(n in d2_table)) { alert("Digite n entre 2 e 15"); return; }
-
   const tol = 0.01;
-  const d2 = d2_table[n];
-  const d3 = d3_table[n];
-
+  const d2 = d2_table[n], d3 = d3_table[n];
   const rBar = parseFloat(document.getElementById('rBarInput').value);
   const rUCL = parseFloat(document.getElementById('rUCL').value);
   const rLCL = parseFloat(document.getElementById('rLCL').value);
@@ -192,7 +173,6 @@ function verificarPassoR() {
   if (Math.abs(rUCL - rUCLCorrect) > tol) feedback += "❌ LSC_R incorreto<br>";
   if (Math.abs(rLCL - rLCLCorrect) > tol) feedback += "❌ LIC_R incorreto<br>";
   if (Math.abs(rUCL - rUCLCorrect) <= tol && Math.abs(rLCL - rLCLCorrect) <= tol) feedback = "✔️ Passo 1 correto";
-
   passosCorretos[0] = feedback.includes("✔️");
   document.getElementById('feedbackR').innerHTML = feedback;
 }
@@ -201,10 +181,8 @@ function verificarPassoR() {
 function verificarPassoXBar() {
   const n = parseInt(document.getElementById('sampleSize').value);
   if (!(n in d2_table)) { alert("Digite n entre 2 e 15"); return; }
-
   const tol = 0.01;
   const d2 = d2_table[n];
-
   const xBar = parseFloat(document.getElementById('xBarInput').value);
   const xBarUCL = parseFloat(document.getElementById('xBarUCL').value);
   const xBarLCL = parseFloat(document.getElementById('xBarLCL').value);
@@ -216,93 +194,68 @@ function verificarPassoXBar() {
   let feedback = "";
   if (Math.abs(xBarUCL - xBarUCLCorrect) > tol) feedback += "❌ LSC_X̄ incorreto<br>";
   if (Math.abs(xBarLCL - xBarLCLCorrect) > tol) feedback += "❌ LIC_X̄ incorreto<br>";
-  if (Math.abs(xBarUCL - xBarUCLCorrect) <= tol && Math.abs(xBarLCL - xBarLCLCorrect) <= tol) {
-      feedback = "✔️ Passo 2 correto";
-      gerarGraficoXBar(); // Gera gráfico só se correto
-  }
+  if (Math.abs(xBarUCL - xBarUCLCorrect) <= tol && Math.abs(xBarLCL - xBarLCLCorrect) <= tol) feedback = "✔️ Passo 2 correto";
 
   passosCorretos[1] = feedback.includes("✔️");
   document.getElementById('feedbackXBar').innerHTML = feedback;
 }
 
-// Função para gerar gráfico X̄
-function gerarGraficoXBar() {
-    const n = parseInt(document.getElementById('sampleSize').value);
-    const k = parseInt(document.getElementById('numSamples').value);
+// Gráfico X̄
+let xBarChartObj = null;
+function atualizarGraficoXBar(n, k) {
+  const medias = [];
+  for(let i=1;i<=k;i++){
+    const media = parseFloat(document.getElementById(`media_${i}`).value) || 0;
+    medias.push(media);
+  }
+  const xBarBarra = medias.reduce((a,b)=>a+b,0)/medias.length;
+  const rBar = parseFloat(document.getElementById('rBarInput').value) || 1;
+  const d2 = d2_table[n];
+  const lsc = xBarBarra + 3*rBar/(d2*Math.sqrt(n));
+  const lic = xBarBarra - 3*rBar/(d2*Math.sqrt(n));
 
-    let medias = [];
-    for(let i=1;i<=k;i++){
-        const val = parseFloat(document.getElementById(`media_${i}`).value);
-        if (!isNaN(val)) medias.push(val);
-    }
-    if (medias.length === 0) return;
-
-    const xBarBarra = medias.reduce((a,b)=>a+b,0)/medias.length;
-    const rBar = parseFloat(document.getElementById('rBarInput').value);
-    const d2 = d2_table[n];
-    const lsc = xBarBarra + 3*rBar/(d2*Math.sqrt(n));
-    const lic = xBarBarra - 3*rBar/(d2*Math.sqrt(n));
-
-    const ctx = document.getElementById('xBarChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: medias.map((_, i) => `Amostra ${i+1}`),
-            datasets: [
-                { label: 'Médias X̄', data: medias, borderColor: 'blue', fill: false, tension: 0.1 },
-                { label: 'Média Central', data: Array(medias.length).fill(xBarBarra), borderColor: 'green', borderDash: [5,5], fill: false },
-                { label: 'Limite Superior de Controle', data: Array(medias.length).fill(lsc), borderColor: 'red', borderDash: [5,5], fill: false },
-                { label: 'Limite Inferior de Controle', data: Array(medias.length).fill(lic), borderColor: 'red', borderDash: [5,5], fill: false }
-            ]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { position: 'top' }, title: { display: true, text: 'Gráfico de Controle X̄' } },
-            scales: { y: { beginAtZero: false } }
-        }
-    });
+  const ctx = document.getElementById('xBarChart').getContext('2d');
+  if(xBarChartObj) xBarChartObj.destroy();
+  xBarChartObj = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: medias.map((_,i)=>`Amostra ${i+1}`),
+      datasets:[
+        {label:'Médias X̄', data:medias, borderColor:'blue', fill:false, tension:0.1},
+        {label:'Média Central', data:Array(medias.length).fill(xBarBarra), borderColor:'green', borderDash:[5,5], fill:false},
+        {label:'LSC', data:Array(medias.length).fill(lsc), borderColor:'red', borderDash:[5,5], fill:false},
+        {label:'LIC', data:Array(medias.length).fill(lic), borderColor:'red', borderDash:[5,5], fill:false}
+      ]
+    },
+    options:{responsive:true, plugins:{legend:{position:'top'}, title:{display:true,text:'Gráfico de Controle X̄'}}, scales:{y:{beginAtZero:false}}}
+  });
 }
 
 // Passos 3 a 7
-function verificarPasso(p) {
-  let ok = false;
+function verificarPasso(p){
   const tol = 0.05;
-  switch(p) {
-    case 3:
-      const pr = parseFloat(document.getElementById('powerR').value);
-      ok = Math.abs(pr - valoresCorretos.powerR) <= tol;
-      passosCorretos[2] = ok;
-      document.getElementById('feedback3').textContent = ok ? '✔️ Passo 3 correto' : '❌ Passo 3 incorreto';
-      break;
-    case 4:
-      const px = parseFloat(document.getElementById('powerXBar').value);
-      ok = Math.abs(px - valoresCorretos.powerXBar) <= tol;
-      passosCorretos[3] = ok;
-      document.getElementById('feedback4').textContent = ok ? '✔️ Passo 4 correto' : '❌ Passo 4 incorreto';
-      break;
-    case 5:
-      const po = parseFloat(document.getElementById('powerOverall').value);
-      ok = Math.abs(po - valoresCorretos.powerOverall) <= tol;
-      passosCorretos[4] = ok;
-      document.getElementById('feedback5').textContent = ok ? '✔️ Passo 5 correto' : '❌ Passo 5 incorreto';
-      break;
-    case 6:
-      const ats = parseFloat(document.getElementById('atsValue').value);
-      ok = Math.abs(ats - valoresCorretos.atsValue) <= tol;
-      passosCorretos[5] = ok;
-      document.getElementById('feedback6').textContent = ok ? '✔️ Passo 6 correto' : '❌ Passo 6 incorreto';
-      break;
-    case 7:
-      const et = parseFloat(document.getElementById('etValue').value);
-      ok = Math.abs(et - valoresCorretos.etValue) <= tol;
-      passosCorretos[6] = ok;
-      document.getElementById('feedback7').textContent = ok ? '✔️ Passo 7 correto' : '❌ Passo 7 incorreto';
-      break;
+  let ok=false;
+  switch(p){
+    case 3: ok=Math.abs(parseFloat(document.getElementById('powerR').value)-valoresCorretos.powerR)<=tol; passosCorretos[2]=ok; document.getElementById('feedback3').textContent=ok?'✔️ Passo 3 correto':'❌ Passo 3 incorreto'; break;
+    case 4: ok=Math.abs(parseFloat(document.getElementById('powerXBar').value)-valoresCorretos.powerXBar)<=tol; passosCorretos[3]=ok; document.getElementById('feedback4').textContent=ok?'✔️ Passo 4 correto':'❌ Passo 4 incorreto'; break;
+    case 5: ok=Math.abs(parseFloat(document.getElementById('powerOverall').value)-valoresCorretos.powerOverall)<=tol; passosCorretos[4]=ok; document.getElementById('feedback5').textContent=ok?'✔️ Passo 5 correto':'❌ Passo 5 incorreto'; break;
+    case 6: ok=Math.abs(parseFloat(document.getElementById('atsValue').value)-valoresCorretos.atsValue)<=tol; passosCorretos[5]=ok; document.getElementById('feedback6').textContent=ok?'✔️ Passo 6 correto':'❌ Passo 6 incorreto'; break;
+    case 7: ok=Math.abs(parseFloat(document.getElementById('etValue').value)-valoresCorretos.etValue)<=tol; passosCorretos[6]=ok; document.getElementById('feedback7').textContent=ok?'✔️ Passo 7 correto':'❌ Passo 7 incorreto'; break;
   }
 }
 
-function mostrarNota() {
-  const name = document.getElementById('studentName').value || 'Aluno';
-  const certos = passosCorretos.filter(Boolean).length;
-  const nota = Math.round((certos/7)*100*100)/100;
-  document.getElementById('feedbackFinal').textContent = `${name} — Passos corretos: ${cert
+function mostrarNota(){
+  const name=document.getElementById('studentName').value||'Aluno';
+  const certos=passosCorretos.filter(Boolean).length;
+  const nota=Math.round((certos/7)*100*100)/100;
+  document.getElementById('feedbackFinal').textContent=`${name} — Passos corretos: ${certos}/7. Desempenho: ${nota.toFixed(2)}%`;
+}
+
+function gerarPDF(){
+  const name=document.getElementById('studentName').value||'Aluno';
+  const certos=passosCorretos.filter(Boolean).length;
+  alert(`Relatório\nAluno: ${name}\nPassos corretos: ${certos}/7\nDesempenho detalhado disponível na plataforma.`);
+}
+</script>
+</body>
+</html>

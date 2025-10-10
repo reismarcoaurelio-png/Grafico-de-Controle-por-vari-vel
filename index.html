@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento Passo a Passo - Gráficos de Controle</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background-color: #f6f6f6; }
+  h1 { text-align: center; }
+  .step { margin: 15px 0; padding: 15px; background: #fff; border-radius: 10px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+  input[type="number"], input[type="text"] { padding: 5px; margin: 5px 0; width: 120px; }
+  button { padding: 6px 12px; margin: 5px; border: none; border-radius: 6px; background-color: #007bff; color: white; cursor: pointer; }
+  button:disabled { background-color: #ccc; cursor: not-allowed; }
+  #feedbackContainer { font-weight: bold; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Monitoramento Passo a Passo - Gráficos de Controle</h1>
+
+<div style="text-align:center; margin-bottom:20px;">
+  <label>Nome do estudante: <input type="text" id="studentName" placeholder="Digite seu nome"></label>
+</div>
+
+<!-- Passo 1: Gráfico de R -->
+<div class="step">
+  <h3>Passo 1 – Gráfico de R</h3>
+  <label>Valor do R: <input type="number" id="rGraph" step="0.001"></label><br>
+  <button onclick="verificarPasso(1)">Verificar</button>
+  <div id="feedback1"></div>
+</div>
+
+<!-- Passo 2: Gráfico de Xbarra -->
+<div class="step">
+  <h3>Passo 2 – Gráfico X̄</h3>
+  <label>Média X̄: <input type="number" id="xBarGraph" step="0.001"></label><br>
+  <button onclick="verificarPasso(2)">Verificar</button>
+  <div id="feedback2"></div>
+</div>
+
+<!-- Passo 3: Poder do Gráfico R -->
+<div class="step">
+  <h3>Passo 3 – Poder do Gráfico R</h3>
+  <label>Poder R: <input type="number" id="powerR" step="0.001"></label><br>
+  <button onclick="verificarPasso(3)">Verificar</button>
+  <div id="feedback3"></div>
+</div>
+
+<!-- Passo 4: Poder do Gráfico X̄ -->
+<div class="step">
+  <h3>Passo 4 – Poder do Gráfico X̄</h3>
+  <label>Poder X̄: <input type="number" id="powerXBar" step="0.001"></label><br>
+  <button onclick="verificarPasso(4)">Verificar</button>
+  <div id="feedback4"></div>
+</div>
+
+<!-- Passo 5: Poder do Gráfico do Conjunto -->
+<div class="step">
+  <h3>Passo 5 – Poder do Gráfico do Conjunto</h3>
+  <label>Poder Conjunto: <input type="number" id="powerOverall" step="0.001"></label><br>
+  <button onclick="verificarPasso(5)">Verificar</button>
+  <div id="feedback5"></div>
+</div>
+
+<!-- Passo 6: Número médio de amostras até o sinal (ATS) -->
+<div class="step">
+  <h3>Passo 6 – Número médio de amostras até o sinal (ATS)</h3>
+  <label>ATS: <input type="number" id="atsValue" step="0.001"></label><br>
+  <button onclick="verificarPasso(6)">Verificar</button>
+  <div id="feedback6"></div>
+</div>
+
+<!-- Passo 7: Tempo esperado até o sinal (ET) -->
+<div class="step">
+  <h3>Passo 7 – Tempo esperado até o sinal (ET)</h3>
+  <label>ET: <input type="number" id="etValue" step="0.001"></label><br>
+  <button onclick="verificarPasso(7)">Verificar</button>
+  <div id="feedback7"></div>
+</div>
+
+<!-- Resultado final e PDF -->
+<div class="step">
+  <h3>Resultado Final</h3>
+  <button onclick="mostrarNota()">Mostrar Resultado</button>
+  <div id="feedbackFinal"></div>
+  <button onclick="gerarPDF()">Gerar PDF</button>
+</div>
+
+<script>
+let passosCorretos = Array(7).fill(false);
+
+// Aqui você pode definir os valores corretos para cada passo
+const valoresCorretos = {
+  rGraph: 2.5,
+  xBarGraph: 30.4,
+  powerR: 0.85,
+  powerXBar: 0.92,
+  powerOverall: 0.90,
+  atsValue: 4.7,
+  etValue: 12.3
+};
+
+function verificarPasso(p) {
+  let ok = false;
+  const tol = 0.05; // tolerância absoluta
+  switch(p) {
+    case 1:
+      const r = parseFloat(document.getElementById('rGraph').value);
+      ok = Math.abs(r - valoresCorretos.rGraph) <= tol;
+      passosCorretos[0] = ok;
+      document.getElementById('feedback1').textContent = ok ? '✔️ Passo 1 correto' : '❌ Passo 1 incorreto';
+      break;
+    case 2:
+      const xbar = parseFloat(document.getElementById('xBarGraph').value);
+      ok = Math.abs(xbar - valoresCorretos.xBarGraph) <= tol;
+      passosCorretos[1] = ok;
+      document.getElementById('feedback2').textContent = ok ? '✔️ Passo 2 correto' : '❌ Passo 2 incorreto';
+      break;
+    case 3:
+      const pr = parseFloat(document.getElementById('powerR').value);
+      ok = Math.abs(pr - valoresCorretos.powerR) <= tol;
+      passosCorretos[2] = ok;
+      document.getElementById('feedback3').textContent = ok ? '✔️ Passo 3 correto' : '❌ Passo 3 incorreto';
+      break;
+    case 4:
+      const px = parseFloat(document.getElementById('powerXBar').value);
+      ok = Math.abs(px - valoresCorretos.powerXBar) <= tol;
+      passosCorretos[3] = ok;
+      document.getElementById('feedback4').textContent = ok ? '✔️ Passo 4 correto' : '❌ Passo 4 incorreto';
+      break;
+    case 5:
+      const po = parseFloat(document.getElementById('powerOverall').value);
+      ok = Math.abs(po - valoresCorretos.powerOverall) <= tol;
+      passosCorretos[4] = ok;
+      document.getElementById('feedback5').textContent = ok ? '✔️ Passo 5 correto' : '❌ Passo 5 incorreto';
+      break;
+    case 6:
+      const ats = parseFloat(document.getElementById('atsValue').value);
+      ok = Math.abs(ats - valoresCorretos.atsValue) <= tol;
+      passosCorretos[5] = ok;
+      document.getElementById('feedback6').textContent = ok ? '✔️ Passo 6 correto' : '❌ Passo 6 incorreto';
+      break;
+    case 7:
+      const et = parseFloat(document.getElementById('etValue').value);
+      ok = Math.abs(et - valoresCorretos.etValue) <= tol;
+      passosCorretos[6] = ok;
+      document.getElementById('feedback7').textContent = ok ? '✔️ Passo 7 correto' : '❌ Passo 7 incorreto';
+      break;
+  }
+}
+
+function mostrarNota() {
+  const name = document.getElementById('studentName').value || 'Aluno';
+  const certos = passosCorretos.filter(Boolean).length;
+  const nota = Math.round((certos/7)*100*100)/100;
+  document.getElementById('feedbackFinal').textContent = `${name} — Passos corretos: ${certos}/7. Desempenho: ${nota.toFixed(2)}%`;
+}
+
+function gerarPDF() {
+  const name = document.getElementById('studentName').value || 'Aluno';
+  const certos = passosCorretos.filter(Boolean).length;
+  alert(`Relatório\nAluno: ${name}\nPassos corretos: ${certos}/7\nDesempenho detalhado disponível na plataforma.`);
+}
+</script>
+
+</body>
+</html>

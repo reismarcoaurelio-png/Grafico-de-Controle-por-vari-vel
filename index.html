@@ -17,19 +17,17 @@
 <body>
 
 <h1>Monitoramento Passo a Passo - Gráficos de Controle</h1>
-  <!-- Formulário para tamanho da amostra e número de amostras -->
-<div class="step">
-  <h3>Configuração das Amostras</h3>
-  <label>Tamanho da amostra (n): <input type="number" id="sampleSize" min="1"></label><br>
-  <label>Número de amostras (k): <input type="number" id="numSamples" min="1"></label><br>
+<div>
+  <label>Tamanho da amostra (n): <input type="number" id="sampleSize" min="1"></label>
+  <label>Número de amostras (k): <input type="number" id="numSamples" min="1"></label>
   <button onclick="gerarTabela()">Gerar Tabela</button>
 </div>
 
-<!-- Tabela para preenchimento das amostras -->
-<div class="step" id="tableContainer" style="display:none;">
-  <h3>Preencha os valores das amostras</h3>
+<div id="tableContainer" style="display:none;">
+  <h3>Preencha as medições, médias e amplitudes</h3>
   <table id="sampleTable" border="1" cellpadding="5" cellspacing="0"></table>
-  <button onclick="lerTabela()">Salvar Valores</button>
+  <button onclick="verificarMediasER()">Verificar Médias e Amplitudes</button>
+  <div id="feedback"></div>
 </div>
 
 <script>
@@ -37,57 +35,61 @@ function gerarTabela() {
   const n = parseInt(document.getElementById('sampleSize').value);
   const k = parseInt(document.getElementById('numSamples').value);
 
-  if (n < 1 || k < 1) {
-    alert("Digite valores válidos para n e k!");
-    return;
-  }
+  if(n<1||k<1){ alert("Digite valores válidos!"); return; }
 
-  const tableContainer = document.getElementById('tableContainer');
   const table = document.getElementById('sampleTable');
+  table.innerHTML = "";
 
-  table.innerHTML = ""; // limpa tabela antiga
-
-  // Criar cabeçalho
+  // Cabeçalho
   let thead = "<tr><th>Amostra</th>";
-  for (let j = 1; j <= n; j++) {
-    thead += `<th>X${j}</th>`;
-  }
-  thead += "</tr>";
+  for(let j=1;j<=n;j++) thead += `<th>X${j}</th>`;
+  thead += "<th>Média (X̄)</th><th>Amplitude (R)</th></tr>";
   table.innerHTML += thead;
 
-  // Criar linhas
-  for (let i = 1; i <= k; i++) {
+  // Linhas
+  for(let i=1;i<=k;i++){
     let row = `<tr><td>${i}</td>`;
-    for (let j = 1; j <= n; j++) {
+    for(let j=1;j<=n;j++){
       row += `<td><input type="number" step="0.001" id="cell_${i}_${j}"></td>`;
     }
+    row += `<td><input type="number" step="0.001" id="media_${i}"></td>`;
+    row += `<td><input type="number" step="0.001" id="r_${i}"></td>`;
     row += "</tr>";
     table.innerHTML += row;
   }
 
-  tableContainer.style.display = "block";
+  document.getElementById('tableContainer').style.display = "block";
 }
 
-// Função para ler valores da tabela e armazenar em array
-function lerTabela() {
+function verificarMediasER() {
   const n = parseInt(document.getElementById('sampleSize').value);
   const k = parseInt(document.getElementById('numSamples').value);
-  let valores = [];
+  let feedback = "";
+  let todosCorretos = true;
 
-  for (let i = 1; i <= k; i++) {
-    let linha = [];
-    for (let j = 1; j <= n; j++) {
-      const val = parseFloat(document.getElementById(`cell_${i}_${j}`).value);
-      linha.push(val);
+  for(let i=1;i<=k;i++){
+    let valores = [];
+    for(let j=1;j<=n;j++){
+      valores.push(parseFloat(document.getElementById(`cell_${i}_${j}`).value));
     }
-    valores.push(linha);
+    const mediaCorreta = valores.reduce((a,b)=>a+b,0)/n;
+    const amplitudeCorreta = Math.max(...valores)-Math.min(...valores);
+
+    const mediaAluno = parseFloat(document.getElementById(`media_${i}`).value);
+    const rAluno = parseFloat(document.getElementById(`r_${i}`).value);
+
+    if(Math.abs(mediaAluno - mediaCorreta) > 0.001 || Math.abs(rAluno - amplitudeCorreta) > 0.001){
+      feedback += `❌ Amostra ${i}: Média ou R incorreto(a)<br>`;
+      todosCorretos = false;
+    } else {
+      feedback += `✔️ Amostra ${i}: Correto<br>`;
+    }
   }
 
-  console.log("Valores das amostras:", valores);
-  alert("Valores das amostras salvos com sucesso! Confira no console.");
+  if(todosCorretos) feedback = "🎉 Todas as médias e amplitudes estão corretas!";
+  document.getElementById('feedback').innerHTML = feedback;
 }
 </script>
-
 
 <div style="text-align:center; margin-bottom:20px;">
   <label>Nome do estudante: <input type="text" id="studentName" placeholder="Digite seu nome"></label>

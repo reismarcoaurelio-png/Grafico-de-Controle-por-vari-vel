@@ -15,6 +15,8 @@
   table { border-collapse: collapse; }
   th, td { border: 1px solid #999; padding: 5px; text-align: center; }
 </style>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -53,6 +55,7 @@
   <label>X̄ (Média das médias): <input type="number" id="xBarInput" step="0.001"></label><br>
   <label>LSC_X̄: <input type="number" id="xBarUCL" step="0.001"></label><br>
   <label>LIC_X̄: <input type="number" id="xBarLCL" step="0.001"></label><br>
+  <canvas id="xBarChart" width="600" height="300"></canvas><br>
   <button onclick="verificarPassoXBar()">Verificar</button>
   <div id="feedbackXBar"></div>
 </div>
@@ -219,7 +222,26 @@ function verificarPassoXBar() {
   passosCorretos[1] = feedback.includes("✔️");
   document.getElementById('feedbackXBar').innerHTML = feedback;
 }
-
+// Criar gráfico
+  const ctx = document.getElementById('xBarChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: medias.map((_, i) => `Amostra ${i+1}`),
+        datasets: [
+            { label: 'Médias X̄', data: medias, borderColor: 'blue', fill: false, tension: 0.1 },
+            { label: 'Média Central', data: Array(medias.length).fill(xBarBarra), borderColor: 'green', borderDash: [5,5], fill: false },
+            { label: 'Limite Superior de Controle', data: Array(medias.length).fill(lsc), borderColor: 'red', borderDash: [5,5], fill: false },
+            { label: 'Limite Inferior de Controle', data: Array(medias.length).fill(lic), borderColor: 'red', borderDash: [5,5], fill: false }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' }, title: { display: true, text: 'Gráfico de Controle X̄' } },
+        scales: { y: { beginAtZero: false } }
+    }
+  });
+}
 // Passos 3 a 7
 function verificarPasso(p) {
   let ok = false;

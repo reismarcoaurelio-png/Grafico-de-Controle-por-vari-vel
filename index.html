@@ -12,7 +12,7 @@
   button { padding: 6px 12px; margin: 5px; border: none; border-radius: 6px; background-color: #007bff; color: white; cursor: pointer; }
   button:disabled { background-color: #ccc; cursor: not-allowed; }
   #feedbackContainer { font-weight: bold; margin-top: 10px; }
-  table { border-collapse: collapse; }
+  table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #999; padding: 5px; text-align: center; }
 </style>
 <!-- Chart.js -->
@@ -213,26 +213,29 @@ function verificarPassoXBar() {
   const xBarUCLCorrect = xBar + 3 * rBar / (d2 * Math.sqrt(n));
   const xBarLCLCorrect = xBar - 3 * rBar / (d2 * Math.sqrt(n));
 
-
   let feedback = "";
   if (Math.abs(xBarUCL - xBarUCLCorrect) > tol) feedback += "❌ LSC_X̄ incorreto<br>";
   if (Math.abs(xBarLCL - xBarLCLCorrect) > tol) feedback += "❌ LIC_X̄ incorreto<br>";
-  
   if (Math.abs(xBarUCL - xBarUCLCorrect) <= tol && Math.abs(xBarLCL - xBarLCLCorrect) <= tol) {
-    feedback = "✔️ Passo 2 correto";
-    gerarGraficoXBar(); // <--- gera o gráfico
-}
+      feedback = "✔️ Passo 2 correto";
+      gerarGraficoXBar(); // Gera gráfico só se correto
+  }
 
   passosCorretos[1] = feedback.includes("✔️");
   document.getElementById('feedbackXBar').innerHTML = feedback;
+}
+
+// Função para gerar gráfico X̄
 function gerarGraficoXBar() {
     const n = parseInt(document.getElementById('sampleSize').value);
     const k = parseInt(document.getElementById('numSamples').value);
 
     let medias = [];
     for(let i=1;i<=k;i++){
-        medias.push(parseFloat(document.getElementById(`media_${i}`).value));
+        const val = parseFloat(document.getElementById(`media_${i}`).value);
+        if (!isNaN(val)) medias.push(val);
     }
+    if (medias.length === 0) return;
 
     const xBarBarra = medias.reduce((a,b)=>a+b,0)/medias.length;
     const rBar = parseFloat(document.getElementById('rBarInput').value);
@@ -259,7 +262,6 @@ function gerarGraficoXBar() {
         }
     });
 }
-
 
 // Passos 3 a 7
 function verificarPasso(p) {
@@ -303,16 +305,4 @@ function mostrarNota() {
   const name = document.getElementById('studentName').value || 'Aluno';
   const certos = passosCorretos.filter(Boolean).length;
   const nota = Math.round((certos/7)*100*100)/100;
-  document.getElementById('feedbackFinal').textContent = `${name} — Passos corretos: ${certos}/7. Desempenho: ${nota.toFixed(2)}%`;
-}
-
-function gerarPDF() {
-  const name = document.getElementById('studentName').value || 'Aluno';
-  const certos = passosCorretos.filter(Boolean).length;
-  alert(`Relatório\nAluno: ${name}\nPassos corretos: ${certos}/7\nDesempenho detalhado disponível na plataforma.`);
-}
-</script>
-
-</body>
-</html>
-
+  document.getElementById('feedbackFinal').textContent = `${name} — Passos corretos: ${cert

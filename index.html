@@ -207,9 +207,9 @@ function verificarPassoXBar() {
   const xBarLCL = parseFloat(document.getElementById('xBarLCL').value);
   const rBar = parseFloat(document.getElementById('rBarInput').value);
 
-  const A2 = 3/d2;
-  const xBarUCLCorrect = xBar + A2*rBar;
-  const xBarLCLCorrect = xBar - A2*rBar;
+  const xBarUCLCorrect = xBar + 3 * rBar / (d2 * Math.sqrt(n));
+  const xBarLCLCorrect = xBar - 3 * rBar / (d2 * Math.sqrt(n));
+
 
   let feedback = "";
   if (Math.abs(xBarUCL - xBarUCLCorrect) > tol) feedback += "❌ LSC_X̄ incorreto<br>";

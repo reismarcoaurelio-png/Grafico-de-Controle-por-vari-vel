@@ -47,6 +47,7 @@
   <label>LIC_R: <input type="number" id="rLCL" step="0.001"></label><br>
   <button onclick="verificarPassoR()">Verificar</button>
   <div id="feedbackR"></div>
+  <canvas id="rChart" width="600" height="300"></canvas>
 </div>
 
 <!-- Passo 2 – Gráfico X̄ -->
@@ -95,13 +96,15 @@
 <script>
 // Variáveis de controle
 let passosCorretos = Array(7).fill(false);
+let rChartObj = null;
+let xBarChartObj = null;
 
-// Constantes
+// Tabelas de constantes
 const d2_table = {2:1.128,3:1.693,4:2.059,5:2.326,6:2.534,7:2.704,8:2.847,9:2.970,10:3.078,11:3.173,12:3.258,13:3.336,14:3.407,15:3.472};
-const d3_table = {2:0.852,3:0.888,4:0.880,5:0.864,6:0.848,7:0.833,8:0.820,9:0.808,10:0.797,11:0.788,12:0.779,13:0.771,14:0.763,15:0.756};
+const d3_table = {2:0.853,3:0.888,4:0.880,5:0.864,6:0.848,7:0.833,8:0.820,9:0.808,10:0.797,11:0.787,12:0.778,13:0.770,14:0.763,15:0.756};
 const valoresCorretos = { powerR: 0.85, powerXBar: 0.92, powerOverall: 0.90, atsValue: 4.7, etValue: 12.3 };
 
-// Função para gerar tabela
+// Gerar tabela
 function gerarTabela() {
   const n = parseInt(document.getElementById('sampleSize').value);
   const k = parseInt(document.getElementById('numSamples').value);
@@ -172,13 +175,47 @@ function verificarPassoR() {
   let feedback = "";
   if (Math.abs(rUCL - rUCLCorrect) > tol) feedback += "❌ LSC_R incorreto<br>";
   if (Math.abs(rLCL - rLCLCorrect) > tol) feedback += "❌ LIC_R incorreto<br>";
-  if (Math.abs(rUCL - rUCLCorrect) <= tol && Math.abs(rLCL - rLCLCorrect) <= tol) feedback = "✔️ Passo 1 correto";
-  passosCorretos[0] = feedback.includes("✔️");
+
+  if (Math.abs(rUCL - rUCLCorrect) <= tol && Math.abs(rLCL - rLCLCorrect) <= tol) {
+    feedback = "✔️ Passo 1 correto";
+    passosCorretos[0] = true;
+    gerarGraficoR(n);
+  } else passosCorretos[0] = false;
+
   document.getElementById('feedbackR').innerHTML = feedback;
 }
 
+// Gera gráfico de R
+function gerarGraficoR(n) {
+  const k = parseInt(document.getElementById('numSamples').value);
+  const rValues = [];
+  for(let i=1;i<=k;i++){
+    rValues.push(parseFloat(document.getElementById(`r_${i}`).value) || 0);
+  }
+  const rBar = parseFloat(document.getElementById('rBarInput').value);
+  const d2 = d2_table[n], d3 = d3_table[n];
+  const lsc = rBar + 3*d3*rBar/d2;
+  const lic = Math.max(rBar - 3*d3*rBar/d2, 0);
+
+  const ctx = document.getElementById('rChart').getContext('2d');
+  document.getElementById('rChart').style.display = 'block';
+  if(rChartObj) rChartObj.destroy();
+  rChartObj = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: rValues.map((_,i)=>`Amostra ${i+1}`),
+      datasets:[
+        {label:'Amplitude R', data:rValues, borderColor:'blue', fill:false, tension:0.1},
+        {label:'R̄', data:Array(rValues.length).fill(rBar), borderColor:'green', borderDash:[5,5], fill:false},
+        {label:'LSC', data:Array(rValues.length).fill(lsc), borderColor:'red', borderDash:[5,5], fill:false},
+        {label:'LIC', data:Array(rValues.length).fill(lic), borderColor:'red', borderDash:[5,5], fill:false}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Gráfico de Controle R'}}}
+  });
+}
+
 // Passo 2 – Gráfico X̄
-let xBarChartObj = null;
 function verificarPassoXBar() {
   const n = parseInt(document.getElementById('sampleSize').value);
   if (!(n in d2_table)) { alert("Digite n entre 2 e 15"); return; }
@@ -191,10 +228,8 @@ function verificarPassoXBar() {
   if(isNaN(rBar) || isNaN(xBar)) { alert("Preencha R̄ e X̄ antes de verificar!"); return; }
 
   const tol = 0.01;
-  const A2 = 3/(d2_table[n]*Math.sqrt(n));
-
-  const xBarUCLCorrect = xBar + A2*rBar;
-  const xBarLCLCorrect = xBar - A2*rBar;
+  const xBarUCLCorrect = xBar + 3 * rBar / (d2_table[n] * Math.sqrt(n));
+  const xBarLCLCorrect = xBar - 3 * rBar / (d2_table[n] * Math.sqrt(n));
 
   let feedback = "";
   if (Math.abs(xBarUCL - xBarUCLCorrect) > tol) feedback += "❌ LSC_X̄ incorreto<br>";
@@ -209,7 +244,7 @@ function verificarPassoXBar() {
   document.getElementById('feedbackXBar').innerHTML = feedback;
 }
 
-// Função para gerar gráfico X̄
+// Gráfico X̄
 function gerarGraficoXBar(n){
   const k = parseInt(document.getElementById('numSamples').value);
   const medias = [];
@@ -218,9 +253,8 @@ function gerarGraficoXBar(n){
   }
   const xBarBarra = medias.reduce((a,b)=>a+b,0)/medias.length;
   const rBar = parseFloat(document.getElementById('rBarInput').value);
-  const A2 = 3/(d2_table[n]*Math.sqrt(n));
-  const lsc = xBarBarra + A2*rBar;
-  const lic = xBarBarra - A2*rBar;
+  const lsc = xBarBarra + 3 * rBar / (d2_table[n] * Math.sqrt(n));
+  const lic = xBarBarra - 3 * rBar / (d2_table[n] * Math.sqrt(n));
 
   const ctx = document.getElementById('xBarChart').getContext('2d');
   document.getElementById('xBarChart').style.display = 'block';
@@ -244,7 +278,7 @@ function gerarGraficoXBar(n){
   });
 }
 
-// Passos 3 a 7
+// Passos 3–7
 function verificarPasso(p){
   const tol = 0.05;
   let ok=false;
@@ -257,6 +291,7 @@ function verificarPasso(p){
   }
 }
 
+// Resultado final
 function mostrarNota(){
   const name=document.getElementById('studentName').value||'Aluno';
   const certos=passosCorretos.filter(Boolean).length;

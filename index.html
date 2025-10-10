@@ -17,6 +17,77 @@
 <body>
 
 <h1>Monitoramento Passo a Passo - Gráficos de Controle</h1>
+  <!-- Formulário para tamanho da amostra e número de amostras -->
+<div class="step">
+  <h3>Configuração das Amostras</h3>
+  <label>Tamanho da amostra (n): <input type="number" id="sampleSize" min="1"></label><br>
+  <label>Número de amostras (k): <input type="number" id="numSamples" min="1"></label><br>
+  <button onclick="gerarTabela()">Gerar Tabela</button>
+</div>
+
+<!-- Tabela para preenchimento das amostras -->
+<div class="step" id="tableContainer" style="display:none;">
+  <h3>Preencha os valores das amostras</h3>
+  <table id="sampleTable" border="1" cellpadding="5" cellspacing="0"></table>
+  <button onclick="lerTabela()">Salvar Valores</button>
+</div>
+
+<script>
+function gerarTabela() {
+  const n = parseInt(document.getElementById('sampleSize').value);
+  const k = parseInt(document.getElementById('numSamples').value);
+
+  if (n < 1 || k < 1) {
+    alert("Digite valores válidos para n e k!");
+    return;
+  }
+
+  const tableContainer = document.getElementById('tableContainer');
+  const table = document.getElementById('sampleTable');
+
+  table.innerHTML = ""; // limpa tabela antiga
+
+  // Criar cabeçalho
+  let thead = "<tr><th>Amostra</th>";
+  for (let j = 1; j <= n; j++) {
+    thead += `<th>X${j}</th>`;
+  }
+  thead += "</tr>";
+  table.innerHTML += thead;
+
+  // Criar linhas
+  for (let i = 1; i <= k; i++) {
+    let row = `<tr><td>${i}</td>`;
+    for (let j = 1; j <= n; j++) {
+      row += `<td><input type="number" step="0.001" id="cell_${i}_${j}"></td>`;
+    }
+    row += "</tr>";
+    table.innerHTML += row;
+  }
+
+  tableContainer.style.display = "block";
+}
+
+// Função para ler valores da tabela e armazenar em array
+function lerTabela() {
+  const n = parseInt(document.getElementById('sampleSize').value);
+  const k = parseInt(document.getElementById('numSamples').value);
+  let valores = [];
+
+  for (let i = 1; i <= k; i++) {
+    let linha = [];
+    for (let j = 1; j <= n; j++) {
+      const val = parseFloat(document.getElementById(`cell_${i}_${j}`).value);
+      linha.push(val);
+    }
+    valores.push(linha);
+  }
+
+  console.log("Valores das amostras:", valores);
+  alert("Valores das amostras salvos com sucesso! Confira no console.");
+}
+</script>
+
 
 <div style="text-align:center; margin-bottom:20px;">
   <label>Nome do estudante: <input type="text" id="studentName" placeholder="Digite seu nome"></label>

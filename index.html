@@ -17,6 +17,7 @@
 <body>
 
 <h1>Monitoramento Passo a Passo - Gráficos de Controle</h1>
+
 <div>
   <label>Tamanho da amostra (n): <input type="number" id="sampleSize" min="1"></label>
   <label>Número de amostras (k): <input type="number" id="numSamples" min="1"></label>
@@ -98,20 +99,24 @@ function verificarMediasER() {
 <!-- Passo 1: Gráfico de R -->
 <div class="step">
   <h3>Passo 1 – Gráfico de R</h3>
-  <label>Valor do R: <input type="number" id="rGraph" step="0.001"></label><br>
+  <label>Média R̄: <input type="number" id="rBar" step="0.001"></label><br>
+  <label>LSC_R: <input type="number" id="rUCL" step="0.001"></label><br>
+  <label>LIC_R: <input type="number" id="rLCL" step="0.001"></label><br>
   <button onclick="verificarPasso(1)">Verificar</button>
   <div id="feedback1"></div>
 </div>
 
-<!-- Passo 2: Gráfico de Xbarra -->
+<!-- Passo 2: Gráfico de X̄ -->
 <div class="step">
   <h3>Passo 2 – Gráfico X̄</h3>
-  <label>Média X̄: <input type="number" id="xBarGraph" step="0.001"></label><br>
+  <label>Média X̄ geral: <input type="number" id="xBarMean" step="0.001"></label><br>
+  <label>LSC_X̄: <input type="number" id="xBarUCL" step="0.001"></label><br>
+  <label>LIC_X̄: <input type="number" id="xBarLCL" step="0.001"></label><br>
   <button onclick="verificarPasso(2)">Verificar</button>
   <div id="feedback2"></div>
 </div>
 
-<!-- Passo 3: Poder do Gráfico R -->
+<!-- Passos 3 a 7 mantidos -->
 <div class="step">
   <h3>Passo 3 – Poder do Gráfico R</h3>
   <label>Poder R: <input type="number" id="powerR" step="0.001"></label><br>
@@ -119,7 +124,6 @@ function verificarMediasER() {
   <div id="feedback3"></div>
 </div>
 
-<!-- Passo 4: Poder do Gráfico X̄ -->
 <div class="step">
   <h3>Passo 4 – Poder do Gráfico X̄</h3>
   <label>Poder X̄: <input type="number" id="powerXBar" step="0.001"></label><br>
@@ -127,7 +131,6 @@ function verificarMediasER() {
   <div id="feedback4"></div>
 </div>
 
-<!-- Passo 5: Poder do Gráfico do Conjunto -->
 <div class="step">
   <h3>Passo 5 – Poder do Gráfico do Conjunto</h3>
   <label>Poder Conjunto: <input type="number" id="powerOverall" step="0.001"></label><br>
@@ -135,7 +138,6 @@ function verificarMediasER() {
   <div id="feedback5"></div>
 </div>
 
-<!-- Passo 6: Número médio de amostras até o sinal (ATS) -->
 <div class="step">
   <h3>Passo 6 – Número médio de amostras até o sinal (ATS)</h3>
   <label>ATS: <input type="number" id="atsValue" step="0.001"></label><br>
@@ -143,7 +145,6 @@ function verificarMediasER() {
   <div id="feedback6"></div>
 </div>
 
-<!-- Passo 7: Tempo esperado até o sinal (ET) -->
 <div class="step">
   <h3>Passo 7 – Tempo esperado até o sinal (ET)</h3>
   <label>ET: <input type="number" id="etValue" step="0.001"></label><br>
@@ -151,7 +152,6 @@ function verificarMediasER() {
   <div id="feedback7"></div>
 </div>
 
-<!-- Resultado final e PDF -->
 <div class="step">
   <h3>Resultado Final</h3>
   <button onclick="mostrarNota()">Mostrar Resultado</button>
@@ -162,15 +162,12 @@ function verificarMediasER() {
 <script>
 let passosCorretos = Array(7).fill(false);
 
-// Aqui você pode definir os valores corretos para cada passo
+// Valores corretos para cada passo (exemplo)
 const valoresCorretos = {
-  rGraph: 2.5,
-  xBarGraph: 30.4,
-  powerR: 0.85,
-  powerXBar: 0.92,
-  powerOverall: 0.90,
-  atsValue: 4.7,
-  etValue: 12.3
+  rBar: 2.5, rUCL: 4.5, rLCL: 0.5,
+  xBarMean: 30.4, xBarUCL: 32.5, xBarLCL: 28.3,
+  powerR: 0.85, powerXBar: 0.92, powerOverall: 0.90,
+  atsValue: 4.7, etValue: 12.3
 };
 
 function verificarPasso(p) {
@@ -178,14 +175,22 @@ function verificarPasso(p) {
   const tol = 0.05; // tolerância absoluta
   switch(p) {
     case 1:
-      const r = parseFloat(document.getElementById('rGraph').value);
-      ok = Math.abs(r - valoresCorretos.rGraph) <= tol;
+      const rBar = parseFloat(document.getElementById('rBar').value);
+      const rUCL = parseFloat(document.getElementById('rUCL').value);
+      const rLCL = parseFloat(document.getElementById('rLCL').value);
+      ok = Math.abs(rBar - valoresCorretos.rBar) <= tol &&
+           Math.abs(rUCL - valoresCorretos.rUCL) <= tol &&
+           Math.abs(rLCL - valoresCorretos.rLCL) <= tol;
       passosCorretos[0] = ok;
       document.getElementById('feedback1').textContent = ok ? '✔️ Passo 1 correto' : '❌ Passo 1 incorreto';
       break;
     case 2:
-      const xbar = parseFloat(document.getElementById('xBarGraph').value);
-      ok = Math.abs(xbar - valoresCorretos.xBarGraph) <= tol;
+      const xMean = parseFloat(document.getElementById('xBarMean').value);
+      const xUCL = parseFloat(document.getElementById('xBarUCL').value);
+      const xLCL = parseFloat(document.getElementById('xBarLCL').value);
+      ok = Math.abs(xMean - valoresCorretos.xBarMean) <= tol &&
+           Math.abs(xUCL - valoresCorretos.xBarUCL) <= tol &&
+           Math.abs(xLCL - valoresCorretos.xBarLCL) <= tol;
       passosCorretos[1] = ok;
       document.getElementById('feedback2').textContent = ok ? '✔️ Passo 2 correto' : '❌ Passo 2 incorreto';
       break;
@@ -238,3 +243,4 @@ function gerarPDF() {
 
 </body>
 </html>
+
